@@ -7,12 +7,12 @@ import io.micronaut.http.HttpResponse;
 import jakarta.inject.Singleton;
 
 @Singleton
-public class RiskGateway {
+public class RiskService {
 
     private final RiskApi riskApi;
     private final ApiResponseHandler responseHandler;
 
-    public RiskGateway(RiskApi riskApi,
+    public RiskService(RiskApi riskApi,
                        ApiResponseHandler responseHandler) {
         this.riskApi = riskApi;
         this.responseHandler = responseHandler;

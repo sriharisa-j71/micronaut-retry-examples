@@ -7,12 +7,12 @@ import io.micronaut.http.HttpResponse;
 import jakarta.inject.Singleton;
 
 @Singleton
-public class CustomerGateway {
+public class CustomerService {
 
     private final CustomersApi customersApi;
     private final ApiResponseHandler responseHandler;
 
-    public CustomerGateway(CustomersApi customersApi,
+    public CustomerService(CustomersApi customersApi,
                            ApiResponseHandler responseHandler) {
         this.customersApi = customersApi;
         this.responseHandler = responseHandler;

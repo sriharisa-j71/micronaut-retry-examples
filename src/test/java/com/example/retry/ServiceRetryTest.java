@@ -2,8 +2,8 @@ package com.example.retry;
 
 import com.example.retry.exception.DependencyResponseException;
 import com.example.retry.exception.RetryableDependencyException;
-import com.example.retry.service.AccountGateway;
-import com.example.retry.service.CustomerGateway;
+import com.example.retry.service.AccountService;
+import com.example.retry.service.CustomerService;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import io.micronaut.context.annotation.Property;
 import io.micronaut.http.HttpResponse;
@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @MicronautTest
 @Property(name = "wiremock.url", value = "http://localhost:18090")
-class GatewayRetryTest {
+class ServiceRetryTest {
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance()
@@ -34,10 +34,10 @@ class GatewayRetryTest {
     private static final String ACCOUNT_PATH = "/api/accounts?customerId=" + CUSTOMER_ID;
 
     @Inject
-    CustomerGateway customerGateway;
+    CustomerService customerService;
 
     @Inject
-    AccountGateway accountGateway;
+    AccountService accountService;
 
     @BeforeEach
     void setUp() {
@@ -46,48 +46,48 @@ class GatewayRetryTest {
     }
 
     @Test
-    void retriesCustomerGatewayOn5xx() {
+    void retriesCustomerServiceOn5xx() {
         wireMock.setScenarioState("customer-retry", "customer-retry-1");
 
-        HttpResponse<?> response = customerGateway.fetchCustomer(CUSTOMER_ID);
+        HttpResponse<?> response = customerService.fetchCustomer(CUSTOMER_ID);
 
         assertEquals(HttpStatus.OK, response.getStatus());
         wireMock.verify(3, getRequestedFor(urlEqualTo(CUSTOMER_PATH)));
     }
 
     @Test
-    void retriesCustomerGatewayOn206() {
+    void retriesCustomerServiceOn206() {
         wireMock.setScenarioState("customer-status-retry", "customer-status-retry-1");
 
-        HttpResponse<?> response = customerGateway.fetchCustomer(CUSTOMER_ID);
+        HttpResponse<?> response = customerService.fetchCustomer(CUSTOMER_ID);
 
         assertEquals(HttpStatus.OK, response.getStatus());
         wireMock.verify(2, getRequestedFor(urlEqualTo(CUSTOMER_PATH)));
     }
 
     @Test
-    void retriesAccountGatewayOn204() {
+    void retriesAccountServiceOn204() {
         wireMock.setScenarioState("account-status-retry", "account-status-retry-1");
 
-        HttpResponse<?> response = accountGateway.fetchAccount(CUSTOMER_ID);
+        HttpResponse<?> response = accountService.fetchAccount(CUSTOMER_ID);
 
         assertEquals(HttpStatus.PARTIAL_CONTENT, response.getStatus());
         wireMock.verify(2, getRequestedFor(urlEqualTo(ACCOUNT_PATH)));
     }
 
     @Test
-    void doesNotRetry4xxAtGatewayLevel() {
+    void doesNotRetry4xxAtServiceLevel() {
         wireMock.setScenarioState("customer-4xx", "active");
 
-        assertThrows(DependencyResponseException.class, () -> customerGateway.fetchCustomer(CUSTOMER_ID));
+        assertThrows(DependencyResponseException.class, () -> customerService.fetchCustomer(CUSTOMER_ID));
         wireMock.verify(1, getRequestedFor(urlEqualTo(CUSTOMER_PATH)));
     }
 
     @Test
-    void stopsRetryingAtGatewayLevelAfterMaxAttempts() {
+    void stopsRetryingAtServiceLevelAfterMaxAttempts() {
         wireMock.setScenarioState("customer-exhausted", "active");
 
-        assertThrows(RetryableDependencyException.class, () -> customerGateway.fetchCustomer(CUSTOMER_ID));
+        assertThrows(RetryableDependencyException.class, () -> customerService.fetchCustomer(CUSTOMER_ID));
         wireMock.verify(4, getRequestedFor(urlEqualTo(CUSTOMER_PATH)));
     }
 }

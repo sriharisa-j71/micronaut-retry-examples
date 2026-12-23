@@ -5,8 +5,8 @@ import com.example.retry.client.account.model.BaseResponse;
 import com.example.retry.client.customer.api.CustomersApi;
 import com.example.retry.exception.DependencyResponseException;
 import com.example.retry.exception.RetryableDependencyException;
-import com.example.retry.service.AccountGateway;
-import com.example.retry.service.CustomerGateway;
+import com.example.retry.service.AccountService;
+import com.example.retry.service.CustomerService;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.env.Environment;
 import io.micronaut.http.HttpResponse;
@@ -25,15 +25,15 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-class GatewayMockitoRetryTest {
+class ServiceMockitoRetryTest {
 
     private static final String CUSTOMER_ID = "CUST-1001";
 
     private ApplicationContext context;
     private CustomersApi customersApi;
     private AccountsApi accountsApi;
-    private CustomerGateway customerGateway;
-    private AccountGateway accountGateway;
+    private CustomerService customerService;
+    private AccountService accountService;
 
     @BeforeEach
     void setUp() {
@@ -46,8 +46,8 @@ class GatewayMockitoRetryTest {
                 .start();
         customersApi = context.getBean(CustomersApi.class);
         accountsApi = context.getBean(AccountsApi.class);
-        customerGateway = context.getBean(CustomerGateway.class);
-        accountGateway = context.getBean(AccountGateway.class);
+        customerService = context.getBean(CustomerService.class);
+        accountService = context.getBean(AccountService.class);
     }
 
     @AfterEach
@@ -62,7 +62,7 @@ class GatewayMockitoRetryTest {
                 .thenThrow(serverError())
                 .thenReturn(HttpResponse.ok(mock(com.example.retry.client.customer.model.BaseResponse.class)));
 
-        HttpResponse<?> response = customerGateway.fetchCustomer(CUSTOMER_ID);
+        HttpResponse<?> response = customerService.fetchCustomer(CUSTOMER_ID);
 
         assertEquals(HttpStatus.OK, response.getStatus());
         verify(customersApi, times(3)).getCustomerInfo(CUSTOMER_ID);
@@ -75,7 +75,7 @@ class GatewayMockitoRetryTest {
                         .body(mock(com.example.retry.client.customer.model.BaseResponse.class)))
                 .thenReturn(HttpResponse.ok(mock(com.example.retry.client.customer.model.BaseResponse.class)));
 
-        HttpResponse<?> response = customerGateway.fetchCustomer(CUSTOMER_ID);
+        HttpResponse<?> response = customerService.fetchCustomer(CUSTOMER_ID);
 
         assertEquals(HttpStatus.OK, response.getStatus());
         verify(customersApi, times(2)).getCustomerInfo(CUSTOMER_ID);
@@ -89,7 +89,7 @@ class GatewayMockitoRetryTest {
                 .thenReturn(HttpResponse.status(HttpStatus.PARTIAL_CONTENT)
                         .body(mock(BaseResponse.class)));
 
-        HttpResponse<?> response = accountGateway.fetchAccount(CUSTOMER_ID);
+        HttpResponse<?> response = accountService.fetchAccount(CUSTOMER_ID);
 
         assertEquals(HttpStatus.PARTIAL_CONTENT, response.getStatus());
         verify(accountsApi, times(2)).getAccountInfo(CUSTOMER_ID);
@@ -99,7 +99,7 @@ class GatewayMockitoRetryTest {
     void doesNotRetry4xx() {
         when(customersApi.getCustomerInfo(CUSTOMER_ID)).thenThrow(clientError());
 
-        assertThrows(DependencyResponseException.class, () -> customerGateway.fetchCustomer(CUSTOMER_ID));
+        assertThrows(DependencyResponseException.class, () -> customerService.fetchCustomer(CUSTOMER_ID));
         verify(customersApi, times(1)).getCustomerInfo(CUSTOMER_ID);
     }
 
@@ -107,7 +107,7 @@ class GatewayMockitoRetryTest {
     void stopsAfterMaxAttempts() {
         when(customersApi.getCustomerInfo(CUSTOMER_ID)).thenThrow(serverError());
 
-        assertThrows(RetryableDependencyException.class, () -> customerGateway.fetchCustomer(CUSTOMER_ID));
+        assertThrows(RetryableDependencyException.class, () -> customerService.fetchCustomer(CUSTOMER_ID));
         verify(customersApi, times(4)).getCustomerInfo(CUSTOMER_ID);
     }
 

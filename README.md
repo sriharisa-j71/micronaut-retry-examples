@@ -49,7 +49,7 @@ An unaccepted response status is returned as a downstream error. A `5xx` respons
 
 ## Retry behavior
 
-Resilience4j applies a separate retry policy to each downstream gateway. The shared `default` configuration in `application.yaml` allows up to **4 total attempts** (the initial request plus at most 3 retries), waits **50 ms** between attempts, and retries exceptions only when `RetryOn5xxPredicate` finds an HTTP `5xx` status. The predicate checks the exception and its causes, including the application's retryable dependency exception.
+Resilience4j applies an explicitly configured retry policy to each downstream gateway; there is no shared `default` retry configuration. Each allows up to **4 total attempts** (the initial request plus at most 3 retries) and retries exceptions only when `RetryOn5xxPredicate` finds an HTTP `5xx` status. The predicate checks the exception and its causes, including the application's retryable dependency exception. Customer and risk retries wait **50 ms** between attempts. Account retries wait **50 ms** for `5xx` errors, while retries triggered by `204` responses have no delay.
 
 Customer and account also have result predicates:
 

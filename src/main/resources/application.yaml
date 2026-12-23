@@ -7,20 +7,22 @@ micronaut:
 resilience4j:
   retry:
     enabled: true
-    configs:
-      default:
+    instances:
+      customer:
         maxAttempts: 4
         waitDuration: 50ms
         retryExceptionPredicate: com.example.retry.retry.RetryOn5xxPredicate
-    instances:
-      customer:
-        baseConfig: default
         resultPredicate: com.example.retry.retry.RetryOn206Predicate
       account:
-        baseConfig: default
+        maxAttempts: 4
+        waitDuration: 50ms
+        retryExceptionPredicate: com.example.retry.retry.RetryOn5xxPredicate
         resultPredicate: com.example.retry.retry.RetryOn204Predicate
+        intervalBiFunction: com.example.retry.retry.AccountRetryIntervalBiFunction
       risk:
-        baseConfig: default
+        maxAttempts: 4
+        waitDuration: 50ms
+        retryExceptionPredicate: com.example.retry.retry.RetryOn5xxPredicate
 
 app:
   discovery:

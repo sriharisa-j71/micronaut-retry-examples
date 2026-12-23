@@ -1,0 +1,11 @@
+{
+  "status": "SUCCESS",
+  "message": "Account info retrieved",
+  "data": {
+    "customerId": "CUST-1001",
+    "accountNumber": "ACC-9001",
+    "accountType": "SAVINGS",
+    "balance": 125000.50,
+    "currency": "USD"
+  }
+}

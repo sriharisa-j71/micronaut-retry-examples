@@ -1,0 +1,14 @@
+{
+  "request": {
+    "method": "GET",
+    "url": "/api/config/urls"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "body": "{\"customer-api-url\":\"{{{request.baseUrl}}}\",\"account-api-url\":\"{{{request.baseUrl}}}\",\"risk-api-url\":\"{{{request.baseUrl}}}\"}",
+    "transformers": ["response-template"]
+  }
+}

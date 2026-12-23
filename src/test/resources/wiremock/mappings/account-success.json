@@ -1,0 +1,14 @@
+{
+  "priority": 10,
+  "request": {
+    "method": "GET",
+    "url": "/api/accounts?customerId=CUST-1001"
+  },
+  "response": {
+    "status": 206,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "account-body.json"
+  }
+}

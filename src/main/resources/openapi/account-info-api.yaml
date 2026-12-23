@@ -1,0 +1,65 @@
+openapi: 3.0.3
+info:
+  title: Account Info API
+  version: 1.0.0
+paths:
+  /api/accounts:
+    get:
+      tags:
+        - Accounts
+      operationId: getAccountInfo
+      parameters:
+        - name: customerId
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Account information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+components:
+  schemas:
+    BaseResponse:
+      type: object
+      required:
+        - status
+        - message
+        - data
+      properties:
+        status:
+          type: string
+          example: SUCCESS
+        message:
+          type: string
+          example: Account info retrieved
+        data:
+          $ref: '#/components/schemas/AccountInfo'
+    AccountInfo:
+      type: object
+      required:
+        - customerId
+        - accountNumber
+        - accountType
+        - balance
+        - currency
+      properties:
+        customerId:
+          type: string
+          example: CUST-1001
+        accountNumber:
+          type: string
+          example: ACC-9001
+        accountType:
+          type: string
+          example: SAVINGS
+        balance:
+          type: number
+          format: double
+          example: 125000.50
+        currency:
+          type: string
+          example: USD

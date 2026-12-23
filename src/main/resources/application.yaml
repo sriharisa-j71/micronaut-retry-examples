@@ -1,0 +1,39 @@
+micronaut:
+  application:
+    name: micronaut-retry-sample
+  server:
+    port: 8090
+
+resilience4j:
+  retry:
+    enabled: true
+    configs:
+      default:
+        maxAttempts: 4
+        waitDuration: 50ms
+        retryExceptionPredicate: com.example.retry.retry.RetryOn5xxPredicate
+    instances:
+      customer:
+        baseConfig: default
+        resultPredicate: com.example.retry.retry.RetryOn206Predicate
+      account:
+        baseConfig: default
+        resultPredicate: com.example.retry.retry.RetryOn204Predicate
+      risk:
+        baseConfig: default
+
+app:
+  discovery:
+    url: ${wiremock.url:http://localhost:18089}
+    path: /api/config/urls
+    response-url-keys:
+      customer-info: customer-api-url
+      account-info: account-api-url
+      risk-info: risk-api-url
+  downstream:
+    customer:
+      accepted-statuses: [200]
+    account:
+      accepted-statuses: [200, 206]
+    risk:
+      accepted-statuses: [200, 202]

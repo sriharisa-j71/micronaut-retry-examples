@@ -1,0 +1,13 @@
+{
+  "priority": 1,
+  "scenarioName": "customer-retry",
+  "requiredScenarioState": "customer-retry-1",
+  "newScenarioState": "customer-retry-2",
+  "request": {
+    "method": "GET",
+    "url": "/api/customers/CUST-1001"
+  },
+  "response": {
+    "status": 500
+  }
+}

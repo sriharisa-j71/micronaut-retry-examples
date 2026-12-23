@@ -1,0 +1,16 @@
+{
+  "priority": 1,
+  "scenarioName": "account-201",
+  "requiredScenarioState": "active",
+  "request": {
+    "method": "GET",
+    "url": "/api/accounts?customerId=CUST-1001"
+  },
+  "response": {
+    "status": 201,
+    "headers": {
+      "Content-Type": "application/json"
+    },
+    "bodyFileName": "account-body.json"
+  }
+}

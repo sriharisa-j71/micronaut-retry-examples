@@ -1,0 +1,12 @@
+{
+  "priority": 1,
+  "scenarioName": "customer-4xx",
+  "requiredScenarioState": "active",
+  "request": {
+    "method": "GET",
+    "url": "/api/customers/CUST-1001"
+  },
+  "response": {
+    "status": 404
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "status": "SUCCESS",
+  "message": "Customer info retrieved",
+  "data": {
+    "customerId": "CUST-1001",
+    "fullName": "Ada Lovelace",
+    "segment": "PRIVATE_BANKING",
+    "kycStatus": "VERIFIED"
+  }
+}

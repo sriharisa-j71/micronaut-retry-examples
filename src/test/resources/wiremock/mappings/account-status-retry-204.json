@@ -1,0 +1,13 @@
+{
+  "priority": 1,
+  "scenarioName": "account-status-retry",
+  "requiredScenarioState": "account-status-retry-1",
+  "newScenarioState": "account-status-retry-2",
+  "request": {
+    "method": "GET",
+    "url": "/api/accounts?customerId=CUST-1001"
+  },
+  "response": {
+    "status": 204
+  }
+}

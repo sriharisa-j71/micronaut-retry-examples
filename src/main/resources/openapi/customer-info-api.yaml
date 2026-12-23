@@ -1,0 +1,60 @@
+openapi: 3.0.3
+info:
+  title: Customer Info API
+  version: 1.0.0
+paths:
+  /api/customers/{customerId}:
+    get:
+      tags:
+        - Customers
+      operationId: getCustomerInfo
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Customer information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaseResponse'
+components:
+  schemas:
+    BaseResponse:
+      type: object
+      required:
+        - status
+        - message
+        - data
+      properties:
+        status:
+          type: string
+          example: SUCCESS
+        message:
+          type: string
+          example: Customer info retrieved
+        data:
+          $ref: '#/components/schemas/CustomerInfo'
+    CustomerInfo:
+      type: object
+      required:
+        - customerId
+        - fullName
+        - segment
+        - kycStatus
+      properties:
+        customerId:
+          type: string
+          example: CUST-1001
+        fullName:
+          type: string
+          example: Ada Lovelace
+        segment:
+          type: string
+          example: PRIVATE_BANKING
+        kycStatus:
+          type: string
+          example: VERIFIED

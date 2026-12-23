@@ -1,0 +1,13 @@
+{
+  "priority": 1,
+  "scenarioName": "risk-retry",
+  "requiredScenarioState": "risk-retry-1",
+  "newScenarioState": "risk-retry-2",
+  "request": {
+    "method": "GET",
+    "url": "/api/risk/CUST-1001"
+  },
+  "response": {
+    "status": 504
+  }
+}

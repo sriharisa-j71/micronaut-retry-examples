@@ -1,0 +1,15 @@
+[tools]
+java = "corretto-25.0.5.1.2"
+maven = "3.9.11"
+
+[tasks.test]
+description = "Run the test suite"
+run = "./mvnw test"
+
+[tasks.build]
+description = "Clean and build the application"
+run = "./mvnw clean package"
+
+[tasks.run]
+description = "Run the Micronaut application"
+run = "./mvnw mn:run"

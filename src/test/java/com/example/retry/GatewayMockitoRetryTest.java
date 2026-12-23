@@ -5,8 +5,10 @@ import com.example.retry.client.account.model.BaseResponse;
 import com.example.retry.client.customer.api.CustomersApi;
 import com.example.retry.exception.DependencyResponseException;
 import com.example.retry.exception.RetryableDependencyException;
+import com.example.retry.retry.AccountRetryIntervalBiFunction;
 import com.example.retry.service.AccountGateway;
 import com.example.retry.service.CustomerGateway;
+import io.github.resilience4j.core.functions.Either;
 import io.micronaut.context.ApplicationContext;
 import io.micronaut.context.env.Environment;
 import io.micronaut.http.HttpResponse;
@@ -93,6 +95,28 @@ class GatewayMockitoRetryTest {
 
         assertEquals(HttpStatus.PARTIAL_CONTENT, response.getStatus());
         verify(accountsApi, times(2)).getAccountInfo(CUSTOMER_ID);
+    }
+
+    @Test
+    void retriesAccount5xx() {
+        when(accountsApi.getAccountInfo(CUSTOMER_ID))
+                .thenThrow(serverError())
+                .thenReturn(HttpResponse.ok(mock(BaseResponse.class)));
+
+        HttpResponse<?> response = accountGateway.fetchAccount(CUSTOMER_ID);
+
+        assertEquals(HttpStatus.OK, response.getStatus());
+        verify(accountsApi, times(2)).getAccountInfo(CUSTOMER_ID);
+    }
+
+    @Test
+    void accountRetryIntervalSkipsBackoffFor204AndKeepsItForExceptions() {
+        HttpResponse<?> noContent = mock(HttpResponse.class);
+        when(noContent.getStatus()).thenReturn(HttpStatus.NO_CONTENT);
+        AccountRetryIntervalBiFunction interval = new AccountRetryIntervalBiFunction();
+
+        assertEquals(0L, interval.apply(1, Either.right(noContent)));
+        assertEquals(50L, interval.apply(1, Either.left(serverError())));
     }
 
     @Test
